@@ -1,0 +1,984 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#F7F4EE" />
+  <title>今日小确幸小票 · 慢半拍日记</title>
+  <style>
+    :root {
+      --bg: #F7F4EE;
+      --surface: #FDFBF7;
+      --surface-soft: #F2EDE3;
+      --text: #2C2C2C;
+      --text-sub: #6E6A63;
+      --text-muted: #9B958B;
+      --border: #E4DDD0;
+      --accent: #B87D64;
+      --accent-soft: #F1E5DF;
+      --shadow: 0 14px 36px rgba(44, 44, 44, 0.06);
+      --font-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+      --font-serif: "Songti SC", "Noto Serif SC", "STSong", Georgia, serif;
+      --font-mono: ui-monospace, "SF Mono", Menlo, Monaco, Consolas, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      min-height: 100dvh;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 500px;
+      min-height: 100dvh;
+      margin: 0 auto;
+      padding: max(20px, env(safe-area-inset-top)) 18px max(36px, env(safe-area-inset-bottom));
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      padding-top: 6px;
+    }
+
+    .header-left .kicker {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .header-left h1 {
+      font-family: var(--font-serif);
+      font-size: 24px;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+    }
+
+    .header-right {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text-muted);
+      padding-bottom: 3px;
+    }
+
+    /* Composer Card */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 24px 20px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .section-title {
+      font-size: 13px;
+      color: var(--text-sub);
+      letter-spacing: 0.06em;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .item-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .item-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      transition: border-color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .item-row:focus-within {
+      border-color: #C7BFA9;
+      background: #FCF9F4;
+    }
+
+    .item-num {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent);
+      background: var(--accent-soft);
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .item-input {
+      flex: 1;
+      border: none;
+      background: transparent;
+      outline: none;
+      resize: none;
+      font-family: var(--font-sans);
+      font-size: 16px;
+      line-height: 1.55;
+      color: var(--text);
+      min-height: 46px;
+    }
+
+    .item-input::placeholder {
+      color: var(--text-muted);
+      font-size: 14px;
+    }
+
+    /* Style & Signature */
+    .style-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .style-btn {
+      appearance: none;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 6px;
+      font-size: 12px;
+      color: var(--text-sub);
+      font-family: inherit;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.2s ease;
+    }
+
+    .style-btn.active {
+      background: var(--text);
+      color: var(--surface);
+      border-color: var(--text);
+    }
+
+    .swatch {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      border: 1px solid rgba(0,0,0,0.15);
+    }
+
+    .meta-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .meta-row label {
+      font-size: 12px;
+      color: var(--text-sub);
+      white-space: nowrap;
+    }
+
+    .meta-input {
+      flex: 1;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--bg);
+      padding: 9px 12px;
+      font-size: 16px;
+      color: var(--text);
+      font-family: inherit;
+      outline: none;
+    }
+
+    .meta-input::placeholder {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 2px;
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid transparent;
+      border-radius: 999px;
+      padding: 14px 20px;
+      font-size: 15px;
+      font-weight: 500;
+      letter-spacing: 0.05em;
+      font-family: inherit;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .btn-primary {
+      flex: 1;
+      background: var(--text);
+      color: var(--surface);
+    }
+
+    .btn-primary:active {
+      transform: scale(0.98);
+    }
+
+    .btn-secondary {
+      background: transparent;
+      border-color: var(--border);
+      color: var(--text-sub);
+      padding: 14px 16px;
+      font-size: 13px;
+    }
+
+    /* History Section */
+    .history-sec {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .history-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      color: var(--text-sub);
+      padding: 0 4px;
+    }
+
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .h-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .h-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .h-date {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .h-summary {
+      font-size: 13px;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .h-btns {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .mini-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text-sub);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    .mini-btn.del:hover {
+      color: #B45A4A;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(28, 27, 25, 0.56);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 390px;
+      max-height: 92dvh;
+      overflow-y: auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .modal-top {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      color: var(--text-sub);
+    }
+
+    .close-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      font-size: 13px;
+      cursor: pointer;
+      padding: 4px 8px;
+      font-family: inherit;
+    }
+
+    .poster-box {
+      width: 100%;
+      aspect-ratio: 3 / 4;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.12);
+    }
+
+    .poster-box img {
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: contain;
+    }
+
+    .save-tip {
+      font-size: 12px;
+      color: var(--text-muted);
+      text-align: center;
+    }
+
+    /* Keyboard compact */
+    @media (max-height: 620px) {
+      .app-shell { padding-top: 10px; gap: 12px; }
+      .card { padding: 16px; gap: 12px; }
+      .item-input { min-height: 36px; }
+    }
+
+    .toast {
+      position: fixed;
+      top: 22px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-16px);
+      background: var(--text);
+      color: var(--surface);
+      padding: 9px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 200;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="header">
+      <div class="header-left">
+        <div class="kicker">SLOW DIARY MART · NO.03</div>
+        <h1>今日小确幸小票</h1>
+      </div>
+      <div class="header-right" id="todayStr">2026.12.08</div>
+    </header>
+
+    <section class="card" aria-label="记录今日三件小事">
+      <div class="section-title">
+        <span>写下今天值得留住的 3 件小事</span>
+      </div>
+
+      <div class="item-list">
+        <div class="item-row">
+          <span class="item-num">01</span>
+          <textarea id="item1" class="item-input" maxlength="45" placeholder="比如：早上买到了刚出炉的热面包"></textarea>
+        </div>
+        <div class="item-row">
+          <span class="item-num">02</span>
+          <textarea id="item2" class="item-input" maxlength="45" placeholder="比如：午后阳光刚好落在书桌上"></textarea>
+        </div>
+        <div class="item-row">
+          <span class="item-num">03</span>
+          <textarea id="item3" class="item-input" maxlength="45" placeholder="比如：下班路上听完了一首喜欢的歌"></textarea>
+        </div>
+      </div>
+
+      <div class="section-title">
+        <span>选择小票纸张风格</span>
+      </div>
+      <div class="style-row" id="styleRow" role="radiogroup">
+        <button type="button" class="style-btn active" data-style="thermal">
+          <span class="swatch" style="background:#FDFBF7"></span>
+          <span>经典热敏纸</span>
+        </button>
+        <button type="button" class="style-btn" data-style="kraft">
+          <span class="swatch" style="background:#EFE4CE"></span>
+          <span>复古牛皮纸</span>
+        </button>
+        <button type="button" class="style-btn" data-style="night">
+          <span class="swatch" style="background:#23262E"></span>
+          <span>深夜蓝黑单</span>
+        </button>
+      </div>
+
+      <div class="meta-row">
+        <label for="shopInput">小票落款</label>
+        <input id="shopInput" class="meta-input" type="text" maxlength="16" placeholder="默认：慢半拍便利店" />
+      </div>
+
+      <div class="actions">
+        <button type="button" class="btn btn-primary" id="printBtn">打印 3:4 小确幸小票</button>
+        <button type="button" class="btn btn-secondary" id="demoBtn">填入示例</button>
+      </div>
+    </section>
+
+    <section class="history-sec" id="historySec" style="display:none;">
+      <div class="history-head">
+        <span>过往小票存根</span>
+        <span id="historyCount">0 张</span>
+      </div>
+      <div class="history-list" id="historyList"></div>
+    </section>
+  </div>
+
+  <!-- 3:4 Receipt Preview Modal -->
+  <div class="modal-backdrop" id="posterModal" role="dialog" aria-modal="true" aria-label="小确幸小票预览">
+    <div class="modal">
+      <div class="modal-top">
+        <span>3:4 复古便利店小票</span>
+        <button type="button" class="close-btn" id="closeModalBtn">关闭</button>
+      </div>
+      <div class="poster-box">
+        <img id="posterImg" alt="今日小确幸小票" />
+      </div>
+      <button type="button" class="btn btn-primary" id="downloadBtn" style="width:100%">保存小票图片 (PNG)</button>
+      <p class="save-tip">手机端也可直接长按上方小票保存相册</p>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'happy_receipt_entries_v1';
+      const SHOP_KEY = 'happy_receipt_shop_v1';
+
+      const item1 = document.getElementById('item1');
+      const item2 = document.getElementById('item2');
+      const item3 = document.getElementById('item3');
+      const shopInput = document.getElementById('shopInput');
+      const styleRow = document.getElementById('styleRow');
+      const printBtn = document.getElementById('printBtn');
+      const demoBtn = document.getElementById('demoBtn');
+      const historySec = document.getElementById('historySec');
+      const historyList = document.getElementById('historyList');
+      const historyCount = document.getElementById('historyCount');
+      const posterModal = document.getElementById('posterModal');
+      const posterImg = document.getElementById('posterImg');
+      const closeModalBtn = document.getElementById('closeModalBtn');
+      const downloadBtn = document.getElementById('downloadBtn');
+      const toastEl = document.getElementById('toast');
+
+      let currentStyle = 'thermal';
+      let currentDataUrl = '';
+      let currentFilename = 'happy-receipt.png';
+
+      function getNowParts(iso) {
+        const d = iso ? new Date(iso) : new Date();
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        const hh = String(d.getHours()).padStart(2, '0');
+        const mm = String(d.getMinutes()).padStart(2, '0');
+        return {
+          dot: `${y}.${m}.${day}`,
+          dash: `${y}-${m}-${day}`,
+          time: `${hh}:${mm}`,
+          no: `NO.${m}${day}-${hh}${mm}`
+        };
+      }
+
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add('show');
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => toastEl.classList.remove('show'), 2200);
+      }
+
+      function loadEntries() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          const list = raw ? JSON.parse(raw) : [];
+          return Array.isArray(list) ? list : [];
+        } catch (_) {
+          return [];
+        }
+      }
+
+      function saveEntries(list) {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+        } catch (_) {}
+      }
+
+      // Keyboard scroll guard
+      [item1, item2, item3, shopInput].forEach(el => {
+        el.addEventListener('focus', () => {
+          setTimeout(() => {
+            printBtn.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+          }, 260);
+        });
+      });
+
+      shopInput.value = localStorage.getItem(SHOP_KEY) || '';
+      shopInput.addEventListener('input', () => {
+        localStorage.setItem(SHOP_KEY, shopInput.value);
+      });
+
+      styleRow.querySelectorAll('.style-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          styleRow.querySelectorAll('.style-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          currentStyle = btn.dataset.style;
+        });
+      });
+
+      demoBtn.addEventListener('click', () => {
+        item1.value = '早上买到了刚出炉的肉桂卷，热乎乎的';
+        item2.value = '午后阳光很好，在窗边发呆了十分钟';
+        item3.value = '下班路上遇到一只不怕人的橘猫';
+        showToast('已填入示例，可修改或直接打印');
+      });
+
+      function wrapLines(ctx, text, maxW) {
+        const lines = [];
+        let line = '';
+        for (const ch of text) {
+          const test = line + ch;
+          if (ctx.measureText(test).width > maxW && line) {
+            lines.push(line);
+            line = ch;
+          } else {
+            line = test;
+          }
+        }
+        if (line) lines.push(line);
+        return lines;
+      }
+
+      function drawZigzagEdge(ctx, x, y, width, teethCount, toothHeight, fillStyle, isTop) {
+        const step = width / teethCount;
+        ctx.fillStyle = fillStyle;
+        ctx.beginPath();
+        if (isTop) {
+          ctx.moveTo(x, y + toothHeight);
+          for (let i = 0; i < teethCount; i++) {
+            ctx.lineTo(x + i * step + step / 2, y);
+            ctx.lineTo(x + (i + 1) * step, y + toothHeight);
+          }
+          ctx.closePath();
+        } else {
+          ctx.moveTo(x, y);
+          for (let i = 0; i < teethCount; i++) {
+            ctx.lineTo(x + i * step + step / 2, y + toothHeight);
+            ctx.lineTo(x + (i + 1) * step, y);
+          }
+          ctx.closePath();
+        }
+        ctx.fill();
+      }
+
+      function drawDashedLine(ctx, x1, x2, y, color) {
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 2;
+        ctx.setLineDash([8, 7]);
+        ctx.beginPath();
+        ctx.moveTo(x1, y);
+        ctx.lineTo(x2, y);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function drawBarcode(ctx, cx, y, width, height, color) {
+        const bars = [3, 1, 2, 4, 1, 2, 1, 3, 2, 1, 4, 2, 1, 2, 3, 1, 2, 1, 3, 2, 4, 1, 2, 1, 3, 2];
+        const totalUnits = bars.reduce((a, b) => a + b, 0) + bars.length;
+        const unit = width / totalUnits;
+        let x = cx - width / 2;
+        ctx.fillStyle = color;
+        bars.forEach(w => {
+          ctx.fillRect(x, y, w * unit, height);
+          x += (w + 1) * unit;
+        });
+      }
+
+      function drawStamp(ctx, cx, cy, dateDot, color) {
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(-0.15);
+        ctx.globalAlpha = 0.72;
+        ctx.strokeStyle = color;
+        ctx.fillStyle = color;
+
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(0, 0, 74, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.lineWidth = 1.5;
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        ctx.arc(0, 0, 61, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        ctx.textAlign = 'center';
+        ctx.font = '600 13px monospace';
+        ctx.fillText('PAID IN SMILES', 0, -20);
+        ctx.font = '700 20px "Songti SC", Georgia, serif';
+        ctx.fillText(dateDot, 0, 8);
+        ctx.font = '600 12px monospace';
+        ctx.fillText('100% LUCKY', 0, 32);
+        ctx.restore();
+      }
+
+      const RECEIPT_THEMES = {
+        thermal: {
+          deskBg: '#EAE4D8',
+          paperBg: '#FDFBF7',
+          text: '#2B2A27',
+          muted: '#8E887E',
+          dash: '#D7CFC2',
+          accent: '#B87D64',
+          stamp: '#B85D48'
+        },
+        kraft: {
+          deskBg: '#DFD5C3',
+          paperBg: '#F3E9D6',
+          text: '#382F25',
+          muted: '#877865',
+          dash: '#CBBCA4',
+          accent: '#A35C3E',
+          stamp: '#9E4732'
+        },
+        night: {
+          deskBg: '#161920',
+          paperBg: '#232732',
+          text: '#F2EEE5',
+          muted: '#9399A6',
+          dash: 'rgba(242, 238, 229, 0.18)',
+          accent: '#D4A97A',
+          stamp: '#D48A73'
+        }
+      };
+
+      function generateReceiptDataUrl(entry) {
+        const W = 1200;
+        const H = 1600;
+        const canvas = document.createElement('canvas');
+        canvas.width = W;
+        canvas.height = H;
+        const ctx = canvas.getContext('2d');
+
+        const th = RECEIPT_THEMES[entry.style] || RECEIPT_THEMES.thermal;
+        const dt = getNowParts(entry.createdAt);
+        const shopName = entry.shopName || '慢半拍便利店';
+
+        // Desk Background
+        ctx.fillStyle = th.deskBg;
+        ctx.fillRect(0, 0, W, H);
+
+        // Receipt Paper Sheet
+        const rx = 140;
+        const rw = W - rx * 2;
+        const ryTop = 104;
+        const ryBot = H - 104;
+        const toothH = 18;
+        const teeth = 28;
+
+        // Subtle shadow
+        ctx.save();
+        ctx.shadowColor = 'rgba(0, 0, 0, 0.14)';
+        ctx.shadowBlur = 40;
+        ctx.shadowOffsetY = 18;
+        ctx.fillStyle = th.paperBg;
+        ctx.fillRect(rx, ryTop + toothH, rw, (ryBot - ryTop) - toothH * 2);
+        ctx.restore();
+
+        // Zigzag top & bottom
+        drawZigzagEdge(ctx, rx, ryTop, rw, teeth, toothH, th.paperBg, true);
+        drawZigzagEdge(ctx, rx, ryBot - toothH, rw, teeth, toothH, th.paperBg, false);
+
+        const padL = rx + 76;
+        const padR = rx + rw - 76;
+
+        // Store Header
+        ctx.fillStyle = th.text;
+        ctx.font = '600 44px "Songti SC", "Noto Serif SC", serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(shopName, W / 2, ryTop + 112);
+
+        ctx.fillStyle = th.muted;
+        ctx.font = '500 20px ui-monospace, Menlo, monospace';
+        ctx.fillText('DAILY LITTLE JOYS RECEIPT', W / 2, ryTop + 152);
+
+        drawDashedLine(ctx, padL, padR, ryTop + 188, th.dash);
+
+        // Order Info
+        ctx.fillStyle = th.muted;
+        ctx.font = '500 22px ui-monospace, Menlo, monospace';
+        ctx.textAlign = 'left';
+        ctx.fillText(`DATE: ${dt.dot} ${dt.time}`, padL, ryTop + 236);
+        ctx.textAlign = 'right';
+        ctx.fillText(dt.no, padR, ryTop + 236);
+
+        drawDashedLine(ctx, padL, padR, ryTop + 266, th.dash);
+
+        // Column headers
+        ctx.font = '500 20px ui-monospace, Menlo, monospace';
+        ctx.textAlign = 'left';
+        ctx.fillText('ITEM / 今日小确幸', padL, ryTop + 312);
+        ctx.textAlign = 'right';
+        ctx.fillText('VALUE', padR, ryTop + 312);
+
+        // 3 Happy Things
+        let curY = ryTop + 382;
+        const maxItemW = (padR - padL) - 120;
+
+        entry.items.forEach((text, idx) => {
+          const numStr = `0${idx + 1}.`;
+          ctx.fillStyle = th.accent;
+          ctx.font = '600 28px ui-monospace, Menlo, monospace';
+          ctx.textAlign = 'left';
+          ctx.fillText(numStr, padL, curY);
+
+          ctx.fillStyle = th.muted;
+          ctx.font = '500 24px ui-monospace, Menlo, monospace';
+          ctx.textAlign = 'right';
+          ctx.fillText('★ PRICELESS', padR, curY);
+
+          ctx.fillStyle = th.text;
+          ctx.font = '400 32px "PingFang SC", "Hiragino Sans GB", sans-serif';
+          ctx.textAlign = 'left';
+          const lines = wrapLines(ctx, text, maxItemW);
+          lines.forEach((line, lIdx) => {
+            ctx.fillText(line, padL + 64, curY + lIdx * 50);
+          });
+
+          curY += Math.max(1, lines.length) * 50 + 52;
+        });
+
+        // Summary divider
+        const sumY = Math.max(curY + 12, ryBot - 410);
+        drawDashedLine(ctx, padL, padR, sumY, th.dash);
+
+        ctx.fillStyle = th.muted;
+        ctx.font = '500 24px ui-monospace, Menlo, monospace';
+        ctx.textAlign = 'left';
+        ctx.fillText(`TOTAL ITEMS:`, padL, sumY + 56);
+        ctx.fillText(`MOOD TAX:`, padL, sumY + 100);
+
+        ctx.textAlign = 'right';
+        ctx.fillText(`${entry.items.length} PCS`, padR, sumY + 56);
+        ctx.fillText(`0.00 (FREE)`, padR, sumY + 100);
+
+        ctx.fillStyle = th.text;
+        ctx.font = '600 30px "Songti SC", "Noto Serif SC", serif';
+        ctx.textAlign = 'left';
+        ctx.fillText(`今日幸福感小计`, padL, sumY + 162);
+        ctx.textAlign = 'right';
+        ctx.fillStyle = th.accent;
+        ctx.fillText(`满分 · 值得记住`, padR, sumY + 162);
+
+        drawDashedLine(ctx, padL, padR, sumY + 198, th.dash);
+
+        // Stamp
+        drawStamp(ctx, padR - 86, sumY + 130, dt.dot, th.stamp);
+
+        // Barcode + Footer
+        const barY = ryBot - 156;
+        drawBarcode(ctx, W / 2, barY, 360, 62, th.text);
+
+        ctx.fillStyle = th.muted;
+        ctx.font = '400 21px "PingFang SC", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('慢半拍日记 · 今日小确幸小票', W / 2, ryBot - 52);
+
+        return {
+          dataUrl: canvas.toDataURL('image/png'),
+          filename: `happy-receipt-${dt.dash}.png`
+        };
+      }
+
+      function openModalWithEntry(entry) {
+        const { dataUrl, filename } = generateReceiptDataUrl(entry);
+        currentDataUrl = dataUrl;
+        currentFilename = filename;
+        posterImg.src = dataUrl;
+        posterModal.classList.add('open');
+      }
+
+      function renderHistory() {
+        const list = loadEntries();
+        if (list.length === 0) {
+          historySec.style.display = 'none';
+          return;
+        }
+        historySec.style.display = 'flex';
+        historyCount.textContent = `${list.length} 张`;
+        historyList.innerHTML = '';
+
+        list.forEach(entry => {
+          const dt = getNowParts(entry.createdAt);
+          const row = document.createElement('div');
+          row.className = 'h-item';
+
+          const info = document.createElement('div');
+          info.className = 'h-info';
+          info.innerHTML = `
+            <div class="h-date">${dt.dot} ${dt.time} · ${entry.items.length}件小确幸</div>
+            <div class="h-summary">${entry.items[0]}</div>
+          `;
+
+          const btns = document.createElement('div');
+          btns.className = 'h-btns';
+
+          const viewBtn = document.createElement('button');
+          viewBtn.type = 'button';
+          viewBtn.className = 'mini-btn';
+          viewBtn.textContent = '查看小票';
+          viewBtn.addEventListener('click', () => openModalWithEntry(entry));
+
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'mini-btn del';
+          delBtn.textContent = '删除';
+          delBtn.addEventListener('click', () => {
+            const next = loadEntries().filter(x => x.id !== entry.id);
+            saveEntries(next);
+            renderHistory();
+            showToast('已删除小票存根');
+          });
+
+          btns.appendChild(viewBtn);
+          btns.appendChild(delBtn);
+          row.appendChild(info);
+          row.appendChild(btns);
+          historyList.appendChild(row);
+        });
+      }
+
+      printBtn.addEventListener('click', () => {
+        const items = [item1.value.trim(), item2.value.trim(), item3.value.trim()].filter(Boolean);
+        if (items.length === 0) {
+          showToast('至少写下 1 件今天的小确幸吧');
+          item1.focus();
+          return;
+        }
+        const entry = {
+          id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+          items,
+          style: currentStyle,
+          shopName: shopInput.value.trim() || '慢半拍便利店',
+          createdAt: new Date().toISOString()
+        };
+        const list = loadEntries();
+        list.unshift(entry);
+        saveEntries(list);
+        renderHistory();
+        openModalWithEntry(entry);
+      });
+
+      closeModalBtn.addEventListener('click', () => posterModal.classList.remove('open'));
+      posterModal.addEventListener('click', e => {
+        if (e.target === posterModal) posterModal.classList.remove('open');
+      });
+
+      downloadBtn.addEventListener('click', () => {
+        if (!currentDataUrl) return;
+        const a = document.createElement('a');
+        a.href = currentDataUrl;
+        a.download = currentFilename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        showToast('小票图片已保存');
+      });
+
+      document.getElementById('todayStr').textContent = getNowParts().dot;
+      renderHistory();
+    })();
+  </script>
+</body>
+</html>
