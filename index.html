@@ -814,7 +814,7 @@
 
         // 3 Happy Things
         let curY = ryTop + 382;
-        const maxItemW = (padR - padL) - 120;
+        const maxItemW = (padR - padL) - 260;
 
         entry.items.forEach((text, idx) => {
           const numStr = `0${idx + 1}.`;
@@ -863,8 +863,8 @@
 
         drawDashedLine(ctx, padL, padR, sumY + 198, th.dash);
 
-        // Stamp
-        drawStamp(ctx, padR - 86, sumY + 130, dt.dot, th.stamp);
+        // Stamp (placed in clean whitespace above summary divider)
+        drawStamp(ctx, padR - 104, sumY - 96, dt.dot, th.stamp);
 
         // Barcode + Footer
         const barY = ryBot - 156;
